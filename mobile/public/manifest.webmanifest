@@ -1,0 +1,9 @@
+{
+  "name": "MandatCLI Controller",
+  "short_name": "MandatCLI",
+  "display": "standalone",
+  "background_color": "#edf3ff",
+  "theme_color": "#0f172a",
+  "start_url": "/",
+  "icons": []
+}

@@ -1,0 +1,41 @@
+version: 1.0.0
+auth_token_env_var: MANDATCLI_AUTH_TOKEN
+commands:
+  - id: check_memory
+    name: Check Memory Usage
+    icon: activity
+    script: >
+      powershell -NoProfile -ExecutionPolicy Bypass -File scripts/check-memory.ps1
+    require_confirmation: false
+    stream_output: true
+    timeout_seconds: 30
+  - id: check_disk
+    name: Check Disk Usage
+    icon: hard-drive
+    script: >
+      powershell -NoProfile -Command "
+      Get-Volume | Where-Object {$_.DriveLetter} | Select-Object DriveLetter, @{N='Total(GB)'; E={[math]::Round($_.Size / 1GB, 2)}}, @{N='Free(GB)'; E={[math]::Round($_.SizeRemaining / 1GB, 2)}} | Format-Table -AutoSize
+      "
+    require_confirmation: false
+    stream_output: true
+    timeout_seconds: 30
+  - id: top_processes
+    name: Top 10 Processes (CPU)
+    icon: zap
+    script: >
+      powershell -NoProfile -Command "
+      Get-Process | Sort-Object CPU -Descending | Select-Object -First 10 Name, CPU, @{N='Memory(MB)'; E={[math]::Round($_.WorkingSet / 1MB, 2)}} | Format-Table -AutoSize
+      "
+    require_confirmation: false
+    stream_output: true
+    timeout_seconds: 30
+  - id: network_stats
+    name: Network Stats
+    icon: wifi
+    script: >
+      powershell -NoProfile -Command "
+      Get-NetAdapterStatistics | Where-Object {$_.ReceivedBytes -gt 0 -or $_.SentBytes -gt 0} | Select-Object Name, @{N='RxBytes(MB)'; E={[math]::Round($_.ReceivedBytes / 1MB, 2)}}, @{N='TxBytes(MB)'; E={[math]::Round($_.SentBytes / 1MB, 2)}} | Format-Table -AutoSize
+      "
+    require_confirmation: false
+    stream_output: true
+    timeout_seconds: 30

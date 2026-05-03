@@ -1,0 +1,5 @@
+#!/bin/sh
+"$(dirname "$0")/_/husky.sh" || true
+
+# Run the centralized precommit check
+node "$(git rev-parse --show-toplevel)/scripts/precommit-check.js"

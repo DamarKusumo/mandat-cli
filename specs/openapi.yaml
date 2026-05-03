@@ -1,0 +1,123 @@
+openapi: 3.1.0
+info:
+  title: MandatCLI Agent REST API
+  version: 1.0.0
+  description: REST endpoints for system status and command discovery.
+servers:
+  - url: http://localhost:8787
+security:
+  - bearerAuth: []
+paths:
+  /api/system-status:
+    get:
+      summary: Read host CPU and RAM status.
+      operationId: getSystemStatus
+      responses:
+        '200':
+          description: System metrics.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemStatusResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /api/commands:
+    get:
+      summary: Parse mandatcli.yml and return commands for clients.
+      operationId: getCommands
+      responses:
+        '200':
+          description: Parsed command list.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandsResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalError'
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: opaque
+  responses:
+    Unauthorized:
+      description: Missing or invalid bearer token.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    InternalError:
+      description: Internal server error.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+  schemas:
+    SystemStatusResponse:
+      type: object
+      required: [cpu, memory]
+      properties:
+        cpu:
+          type: object
+          required: [load_average_1m, cores]
+          properties:
+            load_average_1m:
+              type: number
+            cores:
+              type: integer
+              minimum: 1
+        memory:
+          type: object
+          required: [total_bytes, free_bytes, used_bytes]
+          properties:
+            total_bytes:
+              type: integer
+              minimum: 0
+            free_bytes:
+              type: integer
+              minimum: 0
+            used_bytes:
+              type: integer
+              minimum: 0
+    Command:
+      type: object
+      required: [id, name, icon, script, require_confirmation, stream_output]
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        icon:
+          type: string
+        script:
+          type: string
+        require_confirmation:
+          type: boolean
+        stream_output:
+          type: boolean
+        timeout_seconds:
+          type: integer
+          minimum: 1
+    CommandsResponse:
+      type: object
+      required: [version, auth_token_env_var, commands]
+      properties:
+        version:
+          type: string
+        auth_token_env_var:
+          type: string
+        commands:
+          type: array
+          items:
+            $ref: '#/components/schemas/Command'
+    ErrorResponse:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: string

@@ -1,0 +1,109 @@
+asyncapi: 3.0.0
+info:
+  title: MandatCLI Agent WebSocket Events
+  version: 1.0.0
+  description: Bidirectional events between mobile controller and agent.
+defaultContentType: application/json
+servers:
+  local:
+    host: localhost:8787
+    protocol: ws
+channels:
+  /ws:
+    address: /ws
+    messages:
+      executeCommand:
+        $ref: '#/components/messages/ExecuteCommand'
+      streamChunk:
+        $ref: '#/components/messages/StreamChunk'
+      executionFinished:
+        $ref: '#/components/messages/ExecutionFinished'
+operations:
+  receiveExecuteCommand:
+    action: receive
+    channel:
+      $ref: '#/channels/~1ws'
+    messages:
+      - $ref: '#/channels/~1ws/messages/executeCommand'
+  sendStreamChunk:
+    action: send
+    channel:
+      $ref: '#/channels/~1ws'
+    messages:
+      - $ref: '#/channels/~1ws/messages/streamChunk'
+  sendExecutionFinished:
+    action: send
+    channel:
+      $ref: '#/channels/~1ws'
+    messages:
+      - $ref: '#/channels/~1ws/messages/executionFinished'
+components:
+  messages:
+    ExecuteCommand:
+      name: execute_command
+      title: Execute command request
+      payload:
+        $ref: '#/components/schemas/ExecuteCommandPayload'
+    StreamChunk:
+      name: stream_chunk
+      title: Real-time stdout/stderr chunk
+      payload:
+        $ref: '#/components/schemas/StreamChunkPayload'
+    ExecutionFinished:
+      name: execution_finished
+      title: Process exit notification
+      payload:
+        $ref: '#/components/schemas/ExecutionFinishedPayload'
+  schemas:
+    EnvelopeBase:
+      type: object
+      required: [event, execution_id, timestamp]
+      properties:
+        event:
+          type: string
+        execution_id:
+          type: string
+        timestamp:
+          type: string
+          format: date-time
+    ExecuteCommandPayload:
+      allOf:
+        - $ref: '#/components/schemas/EnvelopeBase'
+        - type: object
+          required: [event, command_id]
+          properties:
+            event:
+              const: execute_command
+            command_id:
+              type: string
+            args:
+              type: array
+              items:
+                type: string
+    StreamChunkPayload:
+      allOf:
+        - $ref: '#/components/schemas/EnvelopeBase'
+        - type: object
+          required: [event, stream, chunk]
+          properties:
+            event:
+              const: stream_chunk
+            stream:
+              type: string
+              enum: [stdout, stderr]
+            chunk:
+              type: string
+    ExecutionFinishedPayload:
+      allOf:
+        - $ref: '#/components/schemas/EnvelopeBase'
+        - type: object
+          required: [event, exit_code, success]
+          properties:
+            event:
+              const: execution_finished
+            exit_code:
+              type: integer
+            success:
+              type: boolean
+            message:
+              type: string

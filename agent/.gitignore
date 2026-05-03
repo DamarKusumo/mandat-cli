@@ -1,0 +1,11 @@
+# Local environment variables
+.env
+
+# Node modules
+node_modules/
+
+# TypeScript build output
+dist/
+
+# Test coverage
+coverage/

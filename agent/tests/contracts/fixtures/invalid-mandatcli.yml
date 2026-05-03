@@ -1,0 +1,9 @@
+version: not-semver
+auth_token_env_var: bad-token-name
+commands:
+  - id: ""
+    name: Broken Command
+    icon: activity
+    script: "echo broken"
+    require_confirmation: "yes"
+    stream_output: true
